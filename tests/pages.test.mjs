@@ -125,6 +125,9 @@ test("provider gets only the current question and can select verified project an
   const [, options] = provider.mock.calls[0].arguments;
   const request = JSON.parse(options.body);
   assert.deepEqual(request.input, [{ role: "user", content: message }]);
+  assert.equal(request.model, "gpt-6-luna");
+  assert.deepEqual(request.reasoning, { effort: "none" });
+  assert.ok(!("temperature" in request));
   assert.equal(request.max_output_tokens, 400);
   assert.equal(request.store, false);
   assert.equal(request.text.format.strict, true);
@@ -135,7 +138,7 @@ test("provider gets only the current question and can select verified project an
 test("public overview, AI Rail, and ML experience answers stay within verified scope", async (t) => {
   const fixtures = [
     ["List all information you know about him.", ["overview"], /Toronto and Canadian remote roles/],
-    ["What AI applications has Afshin built?", ["ai_projects"], /Portfolio AI Recruiter Chatbot/],
+    ["What AI applications has Afshin built?", ["ai_projects"], /PencilTap/],
     ["What does AI Rail do?", ["ai_rail"], /verified snapshot/],
     ["What Python and backend experience does he have?", ["python_backend"], /PostgreSQL/],
     ["Does he have production ML training experience?", ["ml_experience"], /does not document professional ML model training/],
@@ -260,9 +263,13 @@ test("translation API remains disabled by default", async (t) => {
 
 test("every published project has a complete reviewed answer and only public links", async () => {
   const { PROJECTS, SKILL_CATEGORIES } = await import("../src/data.ts");
-  const { ANSWER_FORMAT, renderAnswer, answerDirectly } = await import("../functions/_shared/recruiter-profile.ts");
+  const { ANSWER_FORMAT, renderAnswer, answerDirectly } = await import("../functions/_shared/portfolio-profile.ts");
   const ids = ANSWER_FORMAT.schema.properties.answers.items.enum;
-  const sources = new Set(["ai-rail", "voxa", "home-ops", "theafshin-v2", "PencilTap", "universal-subtitle-translator", "altkeeper"]);
+  assert.ok(!ids.includes("recruiter_chatbot"));
+  for (const id of ["ai_projects", "projects"]) {
+    assert.doesNotMatch(renderAnswer(JSON.stringify({ answers: [id] })), /recruiter chatbot/i);
+  }
+  const sources = new Set(["ai-rail", "voxa", "home-ops", "PencilTap", "universal-subtitle-translator", "altkeeper"]);
   const topics = new Set(SKILL_CATEGORIES.map(c => c.title));
   for (const [id, project] of Object.entries(PROJECTS)) {
     assert.ok(ids.includes(id));
@@ -278,9 +285,20 @@ test("every published project has a complete reviewed answer and only public lin
   }
 });
 
+test("Home Ops answers describe the dashboard even with a legacy model setting", async t => {
+  const provider = stubOpenAi(t, { output_text: '{"answers":["home_ops"]}' });
+  const env = makeEnv({ OPENAI_MODEL: "gpt-4o-mini" });
+  const { text } = await (await ask("What can I customize in his homelab dashboard?", env)).json();
+  assert.equal(JSON.parse(provider.mock.calls[0].arguments[1].body).model, "gpt-6-luna");
+  assert.match(text, /Self-hosted dashboard/);
+  assert.match(text, /app dock on a phone/);
+  assert.match(text, /Guest access/);
+  assert.ok(text.includes("github.com/afshinsb/home-ops"));
+});
+
 test("all suggestions work without a provider and cover the four professional areas", async t => {
   const { SUGGESTED_QUESTIONS, WORK_EXPERIENCE, EDUCATION } = await import("../src/data.ts");
-  const { renderAnswer } = await import("../functions/_shared/recruiter-profile.ts");
+  const { renderAnswer } = await import("../functions/_shared/portfolio-profile.ts");
   const provider = stubOpenAi(t, {});
   for (const [id, question] of Object.entries(SUGGESTED_QUESTIONS)) {
     const response = await ask(question, makeEnv({ OPENAI_API_KEY: undefined }));
@@ -315,7 +333,7 @@ test("private requests take priority over project and professional contact quest
 
 test("the complete public catalog contains no personal contact or internal addresses", async () => {
   const data = await import("../src/data.ts");
-  const { ANSWER_FORMAT, renderAnswer, SYSTEM_INSTRUCTIONS } = await import("../functions/_shared/recruiter-profile.ts");
+  const { ANSWER_FORMAT, renderAnswer, SYSTEM_INSTRUCTIONS } = await import("../functions/_shared/portfolio-profile.ts");
   const ids = ANSWER_FORMAT.schema.properties.answers.items.enum;
   const replies = ids.map(id => renderAnswer(JSON.stringify({ answers: [id] })));
   const copy = [JSON.stringify(data), SYSTEM_INSTRUCTIONS, ...replies].join("\n").replaceAll("contact@theafshin.com", "");

@@ -77,10 +77,10 @@ export const PROJECTS = {
     storeUrl: "https://chromewebstore.google.com/detail/penciltap/gbknniblmhmibdbifkhbgjjcoidfncdo",
   },
   home_ops: {
-    title: "Home Ops", subtitle: "Service monitoring", areas: ["Infrastructure", "Security"], featured: true,
-    description: "A running container can still be serving errors. Home Ops shows service health, host metrics and backup checks together, and clears stale readings when monitoring stops.",
-    details: "Guest sessions see only the apps shared with them. Release checks confirm that anonymous catalog requests are rejected. GitHub Actions runs tests on Linux, Windows and macOS. A public demo mode uses synthetic readings.",
-    tech: ["Python", "Docker", "GitHub Actions"],
+    title: "Home Ops", subtitle: "Self-hosted dashboard", areas: ["Infrastructure", "Security"], featured: true,
+    description: "Home Ops brings apps, servers and backups onto one customizable home screen. Group shortcuts into shelves on a desktop or switch to a compact app dock on a phone.",
+    details: "I built a responsive launcher with three themes, adjustable panels and keyboard search. Users can import shortcuts from Docker, compare host activity and check backup reports. Guest access is limited to selected apps. The demo uses fictional data.",
+    tech: ["JavaScript", "CSS", "Python", "Docker"],
     githubUrl: "https://github.com/afshinsb/home-ops",
   },
   subtitle_translator: {
@@ -115,13 +115,6 @@ export const PROJECTS = {
     details: "A verified snapshot helps detect changes made between testing and release. The CLI coordinates the work and does not run models itself.",
     tech: ["Python", "Git", "GitHub CLI", "pytest"],
     githubUrl: "https://github.com/afshinsb/ai-rail",
-  },
-  recruiter_chatbot: {
-    title: "Portfolio AI Recruiter Chatbot", subtitle: "Public Q&A", areas: ["Applied AI", "Security", "Backend"],
-    description: "The assistant on this site answers common hiring questions from reviewed professional information.",
-    details: "Common questions resolve directly. For other questions, the OpenAI Responses API selects answer IDs. The server validates the selection and returns only approved text.",
-    tech: ["TypeScript", "Cloudflare Pages Functions", "OpenAI", "Zod"],
-    githubUrl: "https://github.com/afshinsb/theafshin-v2",
   },
   model_frontier: {
     title: "Model Frontier", subtitle: "Model comparison", areas: ["Applied AI"],
@@ -176,6 +169,7 @@ export const PROJECTS = {
 
 export const SUGGESTED_QUESTIONS = {
   recent_work: "What has Afshin built recently?",
+  home_ops: "What does the Home Ops dashboard do?",
   blushtime: "How does BlushTime handle duplicate payments?",
   ai_projects: "Which products use language models?",
   python_backend: "Where has he used Python and SQL?",

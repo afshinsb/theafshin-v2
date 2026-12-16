@@ -1,6 +1,5 @@
 export interface Env {
   OPENAI_API_KEY?: string;
-  OPENAI_MODEL?: string;
   OPENAI_MAX_OUTPUT_TOKENS?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;

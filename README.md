@@ -15,6 +15,10 @@ React/Vite portfolio for Afshin Saberi, an independent developer working across 
 
 Secrets are read only in Pages Functions. Do not put `OPENAI_API_KEY` or `TURNSTILE_SECRET_KEY` in frontend code or `VITE_*` variables.
 
+## Home Ops gallery
+
+The four screenshots in `public/home-ops/` are unmodified demo captures from [Home Ops](https://github.com/afshinsb/home-ops/tree/b815f06a873869bfce6940cb9f49f3035a012a95/docs). Only use public demo data for this gallery.
+
 ## Local Development
 
 Install dependencies:
@@ -56,7 +60,6 @@ Cloudflare Pages Functions secrets/vars:
 
 ```env
 OPENAI_API_KEY=set_as_cloudflare_secret
-OPENAI_MODEL=gpt-4o-mini
 OPENAI_MAX_OUTPUT_TOKENS=400
 GEMINI_API_KEY=set_as_cloudflare_secret_if_translate_is_enabled
 GEMINI_MODEL=gemini-1.5-flash
@@ -122,7 +125,7 @@ If the contact form shows `Unable to process this request right now.`, inspect p
 
 1. Use an OpenAI project-scoped API key.
 2. Set project budget alerts and a hard monthly budget in OpenAI billing.
-3. Keep `OPENAI_MODEL=gpt-4o-mini`.
+3. The chat route pins `gpt-6-luna` with reasoning effort `none` for structured topic selection. Legacy `OPENAI_MODEL` variables are ignored.
 4. Keep `OPENAI_MAX_OUTPUT_TOKENS=400`.
 5. Keep conservative Cloudflare quotas: `CHAT_IP_DAILY_LIMIT=5` and `CHAT_GLOBAL_DAILY_LIMIT=100` or lower.
 
@@ -138,15 +141,15 @@ The contact form uses Resend REST API for outbound delivery from Cloudflare Page
 2. Create a Resend API key.
 3. Set `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL` in the Pages project.
 
-Configure actual mail-delivery values in Cloudflare Pages Variables and secrets. The public professional email, `contact@theafshin.com`, is approved for the site, structured metadata, and recruiter chat. Form delivery uses the configured sender and recipient. Visitor email addresses are used as `Reply-To`.
+Configure actual mail-delivery values in Cloudflare Pages Variables and secrets. The public professional email, `contact@theafshin.com`, is approved for the site, structured metadata, and portfolio Q&A. Form delivery uses the configured sender and recipient. Visitor email addresses are used as `Reply-To`.
 
-## Recruiter Chat Knowledge
+## Portfolio Q&A
 
-The gallery, career timeline and recruiter answers share a public catalog. The four interactive project examples use fixed sample data. They do not submit drafts, hold appointments, process payments or access a live monitoring system.
+The gallery, career timeline and Q&A responses share a public catalog. The four interactive project examples use fixed sample data. They do not submit drafts, hold appointments, process payments or access a live monitoring system.
 
 Use one project key per entry. Add its fields and areas in `src/data.ts`, mark a small selection as featured, and verify any public links. Every project automatically gets a reviewed response. Only link to public repositories. Keep private profiles, source documents, personal contact details, client identities, operational details and job tracking files outside this repo and the provider prompt.
 
-Update the reviewed public facts in `src/data.ts` and the approved replies in `functions/_shared/recruiter-profile.ts`. Suggested questions and exact project titles work locally in the Pages Function without a provider call. For other questions the OpenAI Responses API selects answer IDs and the server validates the selection before rendering the corresponding replies. Keep the answer catalog limited to approved professional information and public URLs.
+Update the reviewed public facts in `src/data.ts` and the approved replies in `functions/_shared/portfolio-profile.ts`. Suggested questions and exact project titles work locally in the Pages Function without a provider call. For other questions the OpenAI Responses API selects answer IDs and the server validates the selection before rendering the corresponding replies. Keep the answer catalog limited to approved professional information and public URLs.
 
 ## Cloudflare Security Rules
 

@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { ArrowUpRight, CalendarDays, Check, CircleCheck, Clock3, Github, PencilLine, RotateCcw, Activity, ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, Github, PencilLine, RotateCcw, ArrowRight, ChevronDown } from "lucide-react";
 import { PROJECTS, SKILL_CATEGORIES } from "../data";
 import type { ProjectData } from "../types";
+import { HomeOpsTour } from "./HomeOpsTour";
 import { SubtitlePipeline } from "./SubtitlePipeline";
 
 const examples = [
+  { id: "home_ops", name: "Home Ops" },
   { id: "penciltap", name: "PencilTap" },
   { id: "blushtime", name: "BlushTime" },
-  { id: "home_ops", name: "Home Ops" },
   { id: "subtitle_translator", name: "Subtitles" },
 ] as const;
 
@@ -54,32 +55,15 @@ function BookingSample() {
   </>;
 }
 
-function HealthSample() {
-  const [stale, setStale] = useState(false);
-  return <>
-    <div className="sample-label"><Activity size={16}/> Home Ops <span>Simulated readings</span></div>
-    <div className="grid gap-2 my-4" aria-live="polite">
-      {[["Container", "Running"], ["Web service", "Health check failed"], ["Backup", "Verified"]].map(([label,value],i) =>
-        <div className="reading" key={label}>{label}
-          <span>{stale ? <Clock3 size={14}/> : i === 1 ? <Activity size={14}/> : <CircleCheck size={14}/>}{stale ? "No current data" : value}</span>
-        </div>)}
-    </div>
-    <p className="text-sm">{stale ? "Old readings are cleared when the feed stops." : "The process is running, but the web service failed its check."}</p>
-    <div className="sample-actions"><span>Feed · {stale ? "Paused" : "Active"}</span>
-      <button type="button" onClick={() => setStale(!stale)}>{stale ? "Resume feed" : "Pause feed"}</button>
-    </div>
-  </>;
-}
-
 export function ProjectShowcase() {
-  const [selected, select] = useState<string>("penciltap");
+  const [selected, select] = useState<string>(examples[0].id);
   return <section aria-label="Interactive project examples" className="showcase min-w-0">
     <div className="example-picker" role="group" aria-label="Project demo">
       {examples.map(({id,name}) => <button type="button" key={id} aria-pressed={selected === id} onClick={() => select(id)}>{name}</button>)}
     </div>
-    {selected === "subtitle_translator" ? <SubtitlePipeline/> :
+    {selected === "home_ops" ? <HomeOpsTour preview/> : selected === "subtitle_translator" ? <SubtitlePipeline/> :
       <div className="sample-panel">
-        {selected === "penciltap" ? <RewriteSample/> : selected === "blushtime" ? <BookingSample/> : <HealthSample/>}
+        {selected === "penciltap" ? <RewriteSample/> : <BookingSample/>}
       </div>}
   </section>;
 }
@@ -108,6 +92,7 @@ export function ProjectGallery() {
         </details>
         {(p.githubUrl || p.storeUrl) && <div className="project-links">
           {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer" aria-label={p.title+" on GitHub"}><Github size={15}/> GitHub</a>}
+          {p === PROJECTS.home_ops && <HomeOpsTour/>}
           {p.storeUrl && <a href={p.storeUrl} target="_blank" rel="noreferrer">Chrome Web Store <ArrowUpRight size={14}/></a>}
         </div>}
       </article>)}

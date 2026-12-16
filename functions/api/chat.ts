@@ -8,7 +8,7 @@ import {
   todayKey,
 } from "../_shared/security.ts";
 import type { PagesContext } from "../_shared/security.ts";
-import { ANSWER_FORMAT, SYSTEM_INSTRUCTIONS, answerDirectly, renderAnswer } from "../_shared/recruiter-profile.ts";
+import { ANSWER_FORMAT, SYSTEM_INSTRUCTIONS, answerDirectly, renderAnswer } from "../_shared/portfolio-profile.ts";
 import { z } from "zod";
 
 const MAX_MESSAGE_LENGTH = 700;
@@ -132,7 +132,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   }
 
   const maxOutputTokens = parseLimit(env.OPENAI_MAX_OUTPUT_TOKENS, 400, 400, 400);
-  const model = env.OPENAI_MODEL || "gpt-4o-mini";
+  const model = "gpt-6-luna";
 
   try {
     console.info("chat_request_count", { model });
@@ -146,7 +146,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
         model,
         instructions: SYSTEM_INSTRUCTIONS,
         input: [{ role: "user", content: message }],
-        temperature: 0.4,
+        reasoning: { effort: "none" },
         max_output_tokens: maxOutputTokens,
         store: false,
         text: { format: ANSWER_FORMAT },

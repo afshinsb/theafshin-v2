@@ -347,7 +347,7 @@ export default function App() {
               onClick={openChat}
               className={"px-4 py-1.5 text-xs font-medium rounded-md transition flex items-center gap-1.5 " + (activeTab === "chat" ? t.tabAct : t.tabInact)}
             >
-              <Sparkles className={"h-3 w-3 " + t.iconAccent} /> Recruiter Q&A
+              <Sparkles className={"h-3 w-3 " + t.iconAccent} /> Q&A
             </button>
           </nav>
 
@@ -421,7 +421,7 @@ export default function App() {
               <p className={"mt-4 flex items-center gap-2 text-sm " + t.textMuted}><MapPin size={15} />{PERSONAL_INFO.market}</p>
               <div className="flex flex-wrap items-center gap-3 mt-7 text-sm">
                 <a href="#projects" className="primary-action flex items-center gap-2">View projects <ArrowDown size={15}/></a>
-                <button onClick={openChat} className={"px-3 py-2 rounded-lg flex items-center gap-2 " + t.btnSec}><Sparkles size={15} /> <span><span className="hidden min-[370px]:inline">Recruiter </span>Q&amp;A</span></button>
+                <button onClick={openChat} className={"px-3 py-2 rounded-lg flex items-center gap-2 " + t.btnSec}><Sparkles size={15} /> Q&amp;A</button>
                 <a href="#contact" className="hidden sm:inline underline underline-offset-4">Contact</a>
               </div>
             </div>
@@ -671,7 +671,7 @@ export default function App() {
                 <div className={"px-4 py-3 border-b flex items-center justify-between " + (isDarkMode ? "bg-zinc-900/50 border-zinc-800/60" : "bg-zinc-100 border-zinc-200")}>
                   <div className="flex items-center space-x-2.5">
                     <div className={"h-2.5 w-2.5 rounded-full animate-pulse " + (isDarkMode ? "bg-emerald-500" : "bg-[#0284c7]")}></div>
-                    <span className={"text-xs font-mono uppercase tracking-wider " + (isDarkMode ? "text-zinc-300" : "text-zinc-700")}>Recruiter Q&A</span>
+                    <span className={"text-xs font-mono uppercase tracking-wider " + (isDarkMode ? "text-zinc-300" : "text-zinc-700")}>Q&A</span>
                   </div>
                   <button 
                     onClick={() => setMessages([
