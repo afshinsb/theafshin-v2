@@ -146,7 +146,7 @@ export async function validateTurnstile(
 
 async function incrementCounter(env: Env, key: string, ttlSeconds: number) {
   if (!env.PORTFOLIO_RATE_LIMIT_KV) {
-    console.error("quota_kv_missing", { key });
+    console.error("quota_kv_missing");
     return null;
   }
 
@@ -172,7 +172,6 @@ export async function enforceQuota(
     if (next > check.limit) {
       console.warn("request_blocked_quota", {
         label: check.label,
-        key: check.key,
         count: next,
         limit: check.limit,
       });

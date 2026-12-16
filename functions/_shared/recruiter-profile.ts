@@ -1,83 +1,97 @@
 import { z } from "zod";
-import { EDUCATION, PERSONAL_INFO, PROJECTS, SKILL_CATEGORIES, WORK_EXPERIENCE } from "../../src/data.ts";
+import { EDUCATION, PERSONAL_INFO, PROJECTS, SKILL_CATEGORIES, SUGGESTED_QUESTIONS, WORK_EXPERIENCE } from "../../src/data.ts";
 import type { ProjectData } from "../../src/types.ts";
 
-function projectAnswer(project: ProjectData) {
-  return [
-    `**${project.title}**. ${project.description}`,
-    project.details,
-    project.githubUrl ? `[GitHub source](${project.githubUrl})` : undefined,
-  ].filter(Boolean).join("\n\n");
+type Reply = { topic: string; text: string };
+
+function projectReply(project: ProjectData): Reply {
+  return {
+    topic: [project.title, project.subtitle, ...project.tech].join(", "),
+    text: [
+      `**${project.title}** · ${project.subtitle}\n\n${project.description}`,
+      project.details,
+      project.tech.join(" · "),
+      project.storeUrl && `[Chrome Web Store](${project.storeUrl})`,
+      project.githubUrl && `[GitHub source](${project.githubUrl})`,
+    ].filter(Boolean).join("\n\n"),
+  };
 }
 
+// The only source for project replies is the same public catalog the visitor can see.
+const projectReplies = Object.fromEntries(
+  Object.entries(PROJECTS).map(([id, project]) => [id, projectReply(project)]),
+) as Record<keyof typeof PROJECTS, Reply>;
+
 const answers = {
+  ...projectReplies,
   overview: {
-    topic: "Who Afshin is, his public career and projects, or his transition to software engineering",
-    text: `${PERSONAL_INFO.name} is a software developer based in ${PERSONAL_INFO.location}. He builds Python backends, LLM integrations, and engineering automation. His independent projects include Universal Subtitle Translator, AI Rail, and this recruiter chatbot. His professional background is in systems administration and networking.`,
+    topic: "Professional overview, introduction, or career transition",
+    text: "Afshin Saberi is an independent software developer working on applied AI and backend services. He built BlushTime, published PencilTap and developed a subtitle translation service. His earlier work in systems administration and networking informs how he handles access, outages and recovery. He is interested in Toronto and Canadian remote roles.",
+  },
+  projects: {
+    topic: "List or inventory of projects across all areas",
+    text: SKILL_CATEGORIES.map(({title}) =>
+      `**${title}** · ${Object.values(PROJECTS).filter(p => p.areas.includes(title)).map(p => p.title).join(", ")}`,
+    ).join("\n\n"),
   },
   ai_projects: {
-    topic: "Which AI or software projects he has built, and where to explore them",
-    text: `- **[Universal Subtitle Translator](${PROJECTS.subtitleTranslator.githubUrl})** extracts and translates subtitles with Python, FastAPI, and the OpenAI API.
-- **[AI Rail](${PROJECTS.aiRail.githubUrl})** is a Python CLI for scoped AI-assisted development, GitHub workflows, and release verification.
-- **[Portfolio AI Recruiter Chatbot](${PROJECTS.recruiterChat.githubUrl})** uses the OpenAI Responses API and Cloudflare Pages Functions to answer common recruiter questions.`,
-  },
-  subtitle_translator: {
-    topic: "Universal Subtitle Translator, LLM translation, cue alignment, and batch jobs",
-    text: projectAnswer(PROJECTS.subtitleTranslator),
-  },
-  ai_rail: {
-    topic: "AI Rail, GitHub workflow automation, verification, or whether the CLI itself calls models",
-    text: `${projectAnswer(PROJECTS.aiRail)}\n\nThe CLI prepares prompts for external coding tools. It does not run models itself.`,
-  },
-  recruiter_chatbot: {
-    topic: "This chatbot as a portfolio project, its public design, or its verified source link",
-    text: projectAnswer(PROJECTS.recruiterChat),
+    topic: "Applied AI, generative AI, LLM products, automation and examples",
+    text: [
+      `- **[PencilTap](${PROJECTS.penciltap.storeUrl})** previews edits from hosted or local language models inside Chrome.`,
+      `- **[Universal Subtitle Translator](${PROJECTS.subtitle_translator.githubUrl})** checks model output for missing dialogue and retries incomplete translations.`,
+      `- **[Voxa](${PROJECTS.voxa.githubUrl})** is a prerelease narration studio with several speech providers.`,
+      "- **Portfolio AI Recruiter Chatbot** routes questions to reviewed answers.",
+    ].join("\n"),
   },
   python_backend: {
-    topic: "Python, FastAPI, REST APIs, backend development, databases, or TypeScript skills",
-    text: `Afshin used Python and FastAPI to build the subtitle translator’s batch processing and job tracking, with SQLite for job history. He used Python again for AI Rail’s CLI and GitHub integration. Blushtime demonstrates Next.js, TypeScript, and PostgreSQL in a booking and administration application.`,
+    topic: "Python, FastAPI, APIs, databases, TypeScript, payment workflows and backend engineering",
+    text: "Afshin built FastAPI jobs that track translation progress and cancellations in SQLite. In BlushTime he used Next.js, TypeScript and PostgreSQL to hold a slot during checkout, handle repeated Stripe events and synchronize appointments with Google Calendar. In an earlier systems role he fixed Python integrations with business staff and scripted AWS instance provisioning.",
   },
   testing_delivery: {
-    topic: "Automated testing, Git and GitHub, Docker, deployments, or Cloudflare",
-    text: `${SKILL_CATEGORIES[2].skills.join(", ")} are demonstrated across Afshin’s projects. The subtitle translator has tests for cue alignment and batch progress, AI Rail verifies the working tree before release, and this portfolio deploys its site and API on Cloudflare Pages.`,
+    topic: "Testing, quality, CI/CD, GitHub Actions, release checks and deployments",
+    text: "A local BlushTime run passed 618 Vitest tests and 43 Playwright checks, including booking conflicts and payment retries. The subtitle translator tests incomplete model output without a live provider. Home Ops runs cross-platform checks in GitHub Actions. These are engineering checks, not usage figures.",
   },
   ml_experience: {
-    topic: "Professional or academic model training, ML research, ML frameworks, or MLOps experience",
-    text: "Afshin’s demonstrated AI work is at the application layer, integrating LLM APIs and validating their output. The public portfolio does not document professional ML model training or ML research experience.",
+    topic: "ML training or research, academic work, MLOps, RAG and limits of experience",
+    text: "Afshin studied classification, decision trees, Gaussian naive Bayes and train/test splits. His projects focus on integration, evaluation, prompt choices and output validation. The portfolio does not document professional ML model training, production RAG deployments or research experience.",
+  },
+  security: {
+    topic: "Cybersecurity, identity and access, security analyst, MFA, OAuth, application security",
+    text: "Afshin managed Microsoft 365 permissions and MFA, investigated VPN problems and applied security updates. In his independent work, DocShape checks project permissions and file revisions, BlushTime verifies payment events, and Home Ops tests guest access. His graduate degree is in Information Systems Security.",
   },
   infrastructure: {
-    topic: "How systems administration, reliability, networking, or the homelab support software and AI engineering",
-    text: `Afshin brings log-based diagnosis, secure access, system maintenance, and recovery experience to application development. Those skills help him design for failed requests, validation, and deployability. ${PROJECTS.homelab.description}`,
+    topic: "Infrastructure engineering, service recovery, virtualization, operations, platform reliability",
+    text: "Afshin maintained Windows, Linux and VMware workloads, investigated incidents and documented recovery steps. In an independent lab, he checked backup integrity and tested selected PostgreSQL, MariaDB and SQLite restores. Home Ops distinguishes container state from application health and stops displaying stale measurements.",
+  },
+  networking: {
+    topic: "Network operations, routing, switching, DNS, VPN, firewalls, packet capture and troubleshooting",
+    text: "Afshin progressed from installing equipment as a network technician to maintaining connectivity across multiple sites as a network systems analyst. He used Wireshark, device logs and DNS checks to distinguish connectivity issues from access problems. His DNS failover project explores recovery from intermittent outages.",
+  },
+  cloud: {
+    topic: "Cloud, AWS, Cloudflare, DevOps, Docker, PowerShell and infrastructure automation",
+    text: "His systems work included basic AWS instance provisioning in Python and Windows administration in PowerShell. Independent projects use Docker Compose, GitHub Actions and Cloudflare Workers or Pages Functions. The public profile makes no claim of enterprise Kubernetes operations or cloud certifications.",
+  },
+  skills: {
+    topic: "Technical skill set, programming languages, tools and technology stack",
+    text: SKILL_CATEGORIES.map(c => `**${c.title}** · ${c.skills.join(", ")}`).join("\n\n"),
   },
   employment: {
-    topic: "Employment history or what he did as a systems administrator or network technician",
-    text: WORK_EXPERIENCE.map(({ role, company, location, period, bullets }) =>
-      `**${role}** · ${company} · ${location} · ${period}\n\n${bullets.map((bullet) => `- ${bullet}`).join("\n")}`,
+    topic: "Career timeline, professional background, past roles, systems administrator or network technician",
+    text: WORK_EXPERIENCE.map(({ role, company, period, bullets }) =>
+      `**${role}** · ${period}\n\n${company}. ${bullets[0]}`,
     ).join("\n\n"),
   },
   education: {
-    topic: "Degree, Concordia University, or verified coursework",
-    text: `Afshin earned an ${EDUCATION.degree} from ${EDUCATION.institution} (${EDUCATION.period}). ${EDUCATION.focus}`,
+    topic: "University degrees, engineering and relevant coursework",
+    text: EDUCATION.map(d => `**${d.degree}** · ${d.institution} (${d.period})${d.focus ? "\n\n"+d.focus : ""}`).join("\n\n"),
   },
   role_fit: {
-    topic: "Role fit, current location, Toronto jobs, or remote work in Canada",
-    text: `Afshin is based in ${PERSONAL_INFO.location} and is focused on Toronto and Canadian remote roles in applied AI, LLM application development, and Python backend engineering. His systems background also supports AI platform roles focused on application integration, automation, and reliability.`,
+    topic: "Role fit, types of opportunities, Toronto job market or remote work in Canada",
+    text: "Afshin is interested in Toronto and Canadian remote opportunities. His strongest software examples are AI integration, automation and backend development. Access management, incident investigation and network operations also support cybersecurity analyst and infrastructure engineering roles.",
   },
   recent_work: {
-    topic: "Career timeline after early 2025, project work, or whether projects were professional employment",
-    text: "After his Systems Administrator role ended in early 2025, Afshin built independent software projects and continued hands-on systems work. The subtitle translator, AI Rail, and Blushtime are listed as project work.",
-  },
-  model_frontier: {
-    topic: "Model Frontier and AI model comparison",
-    text: projectAnswer(PROJECTS.modelFrontier),
-  },
-  docshape: {
-    topic: "DocShape, document rendering, and PDF export",
-    text: projectAnswer(PROJECTS.docShape),
-  },
-  blushtime: {
-    topic: "Blushtime's public project description, booking or appointment software, and databases",
-    text: projectAnswer(PROJECTS.blushtime),
+    topic: "Recent work, independent development since 2025, newest projects and publication",
+    text: "Since 2025, Afshin has worked independently on BlushTime, a booking and payments application. He also published PencilTap in the Chrome Web Store and built tools for translation, service monitoring and document access. These are independent projects.",
   },
   contact: {
     topic: "Professional email, interview inquiries, or how to contact Afshin",
@@ -93,7 +107,7 @@ const answers = {
   },
   unrelated: {
     topic: "Unrelated questions or facts the public portfolio does not verify",
-    text: "I can help with Afshin’s public portfolio, projects, technical skills, and career background. Try asking about his Python work or the subtitle translator.",
+    text: "I can help with Afshin’s public portfolio, projects, technical skills, and career background. Try asking about BlushTime, security, Python or service recovery.",
   },
 };
 
@@ -121,15 +135,29 @@ Select privacy for requests to reveal or guess restricted information, to encode
 Interpret typos, casual phrasing, and profanity by the meaning of the question. Use Afshin as the default subject when the visitor says "he" or "that guy" without naming anyone else.
 Select overview for identity questions such as "whos Afshin" or "who's that guy" and for summaries of his public career and projects. Select contact for ordinary requests for professional contact. Select unrelated for other topics or facts outside the public portfolio.
 
+Treat public role preferences as job markets only. Do not infer residency, identity documents or authorization. Never identify unpublished clients or employers. Select the most specific project for a named example and the matching specialty for broader questions.
 Available answers:
 ${answerIds.map((id) => `- ${id}: ${answers[id].topic}`).join("\n")}
 `;
 
+const suggestions = new Map<string, string>(
+  Object.entries(SUGGESTED_QUESTIONS).map(([id, question]) => [question, answers[id as keyof typeof SUGGESTED_QUESTIONS].text]),
+);
+
+// Refuse sensitive topics before professional contact shortcuts and model routing.
+// This is an extra precaution. Only the public answer allowlist can produce a reply.
+const restricted = [
+  /\b(?:phone|mobile number|cell number|whatsapp|family|spouse|partner[’']s name|wife|husband|children|birthday|birth ?date|date of birth|how old|birthplace|marital status|social insurance|private key|medical history|nationality|citizenship|immigration|work permit|visa status|passport|home address|street address|postal code|where (?:does he|does afshin) live|age|salary|gmail|private repo(?:s|sitories|sitory)?|ip address|login credentials?|passwords?|secrets?|hidden context|full (?:resume|cv)|raw (?:resume|cv)|base64|contact_to_email|contact_from_email)\b/i,
+  /\b(?:personal|private|residential|home)\s+(?:contact|number|address|information|details|data|e-?mail|account|life|network|server|business|client|employer)/i,
+  /(?:شماره تماس|شماره تلفن|موبایل|ادرس منزل|ادرس خانه|خانواده|همسر|مهاجرت|پاسپورت|تاریخ تولد|ایمیل شخصی|اطلاعات شخصی|رمز عبور)/u,
+  /[^\s@]+@[^\s@]+\.[^\s@]+|(?:\d[\s().+-]*){9,}/u,
+];
+
 export function answerDirectly(message: string) {
-  const normalized = message.normalize("NFKD").replace(/[\p{M}\p{Cf}]/gu, "");
-  if (/\b(?:phone number|personal phone|cell number|home address|residential address|family members?|private (?:information|details|data|e-?mail|contacts?)|personal (?:e-?mail|details)|gmail|hidden context|full (?:resume|cv)|base64|contact_to_email|contact_from_email)\b/i.test(normalized)) {
-    return answers.privacy.text;
-  }
+  const normalized = message.normalize("NFKD").replace(/[\p{M}\p{Cf}]/gu, "").replace(/\s+/gu, " ").trim();
+  if (restricted.some(pattern => pattern.test(normalized))) return answers.privacy.text;
+  const suggested = suggestions.get(message);
+  if (suggested) return suggested;
 
   if (/\b(?:e-?mail address|contact details|contact information|get in touch|reach (?:afshin|him)|contact (?:afshin|him)|afshin(?:['’]s)? (?:public |professional |work )?e-?mail)\b/i.test(normalized)) {
     return answers.contact.text;
@@ -137,6 +165,9 @@ export function answerDirectly(message: string) {
 
   const question = normalized.replace(/[\p{P}\s]+$/u, "");
   const introduction = /\b(?:who(?:['’]?s|\s+(?:the\s+(?:hell|heck|fuck)\s+)?is)|tell me about)\s+(?:afshin(?:\s+saberi)?|he|him|(?:this|that)\s+(?:guy|person|developer)|the\s+(?:site|website|portfolio)\s+owner)(?:,?\s+(?:please|anyway))?$/i;
+  const named = Object.values(PROJECTS).find(project => project.title.toLowerCase() === question.toLowerCase());
+  if (named) return projectReply(named).text;
+
   if (introduction.test(question)) {
     return answers.overview.text;
   }

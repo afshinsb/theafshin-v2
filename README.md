@@ -1,6 +1,6 @@
 # theafshin-v2
 
-React/Vite portfolio for Afshin Saberi, a Toronto-based software developer focused on applied AI, LLM applications, and Python backends. Cloudflare Pages serves the frontend and runs the API routes as Pages Functions.
+React/Vite portfolio for Afshin Saberi, an independent developer working across applied AI, backend services, cybersecurity and infrastructure. Cloudflare Pages serves the frontend and runs the API routes as Pages Functions.
 
 ## Architecture
 
@@ -142,7 +142,11 @@ Configure actual mail-delivery values in Cloudflare Pages Variables and secrets.
 
 ## Recruiter Chat Knowledge
 
-Update the reviewed public facts in `src/data.ts` and the approved replies in `functions/_shared/recruiter-profile.ts`. The OpenAI Responses API selects answer IDs and the server validates the selection before rendering the corresponding replies. Keep the answer catalog limited to approved professional information and public URLs.
+The gallery, career timeline and recruiter answers share a public catalog. The four interactive project examples use fixed sample data. They do not submit drafts, hold appointments, process payments or access a live monitoring system.
+
+Use one project key per entry. Add its fields and areas in `src/data.ts`, mark a small selection as featured, and verify any public links. Every project automatically gets a reviewed response. Only link to public repositories. Keep private profiles, source documents, personal contact details, client identities, operational details and job tracking files outside this repo and the provider prompt.
+
+Update the reviewed public facts in `src/data.ts` and the approved replies in `functions/_shared/recruiter-profile.ts`. Suggested questions and exact project titles work locally in the Pages Function without a provider call. For other questions the OpenAI Responses API selects answer IDs and the server validates the selection before rendering the corresponding replies. Keep the answer catalog limited to approved professional information and public URLs.
 
 ## Cloudflare Security Rules
 

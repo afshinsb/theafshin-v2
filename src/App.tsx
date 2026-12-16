@@ -3,6 +3,7 @@ import {
   Shield,
   Server,
   Terminal,
+  ArrowDown,
   Mail,
   MapPin,
   Github,
@@ -18,16 +19,17 @@ import {
   Moon
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import Markdown from "react-markdown";
 
-import { SubtitlePipeline } from "./components/SubtitlePipeline";
-import { EDUCATION, PERSONAL_INFO, WORK_EXPERIENCE, PROJECTS, SKILL_CATEGORIES, SUGGESTED_QUESTIONS } from "./data";
-import type { ChatMessage, ProjectData } from "./types";
 
+import { ProjectGallery, ProjectShowcase } from "./components/ProjectShowcase";
+import { EDUCATION, PERSONAL_INFO, WORK_EXPERIENCE, SKILL_CATEGORIES, SUGGESTED_QUESTIONS } from "./data";
+import type { ChatMessage } from "./types";
+
+const Markdown = React.lazy(() => import("react-markdown"));
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 const PUBLIC_EMAIL_LINK = `mailto:${PERSONAL_INFO.email}`;
-const CHAT_WELCOME = "Ask about Afshin’s applied AI projects, Python and backend development, systems background, or fit for roles in Toronto and across Canada.";
-const SKILL_ICONS = [Sparkles, Code, Terminal, Shield];
+const CHAT_WELCOME = "Ask about Afshin’s projects, engineering decisions, work history or education. I can share only reviewed professional information.";
+const SKILL_ICONS = [Sparkles, Code, Shield, Server];
 
 function TurnstileWidget({
   onVerify,
@@ -46,6 +48,7 @@ function TurnstileWidget({
       if (!containerRef.current || !window.turnstile || widgetId) return;
       widgetId = window.turnstile.render(containerRef.current, {
         sitekey: TURNSTILE_SITE_KEY,
+        size: containerRef.current.clientWidth < 300 ? "compact" : "flexible",
         callback: onVerify,
         theme: "auto",
       });
@@ -59,7 +62,7 @@ function TurnstileWidget({
   }, [enabled, onVerify]);
 
   if (!enabled) {
-    return <div className="text-[10px] font-mono text-amber-500">Turnstile site key is not configured.</div>;
+    return <div className="text-sm text-[var(--secondary)]">The form is unavailable. Please use the email link above.</div>;
   }
 
   return <div ref={containerRef} className="min-h-[65px]" />;
@@ -153,8 +156,14 @@ export default function App() {
 
   // Autoscroll Chat
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const list = chatEndRef.current?.parentElement;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages, isAiTyping]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (activeTab !== "overview") setContactTurnstileToken("");
+  }, [activeTab]);
 
   const openChat = () => {
     setActiveTab("chat");
@@ -168,7 +177,11 @@ export default function App() {
     const rawMsg = textToSend || inputText;
     if (!rawMsg.trim()) return;
 
-    chatInputRef.current?.focus();
+    if (textToSend) {
+      chatInputRef.current?.scrollIntoView({ block: "nearest" });
+    } else {
+      chatInputRef.current?.focus();
+    }
 
     if (rawMsg.trim().length > 700) {
       const validationMessage: ChatMessage = {
@@ -306,15 +319,15 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <div className={"truncate whitespace-nowrap text-sm sm:text-lg font-semibold tracking-tight font-sans " + t.textTitle}>{PERSONAL_INFO.name.toUpperCase()}</div>
-              <span className="hidden text-xs text-zinc-400 font-mono sm:flex min-w-0 items-center gap-1.5 leading-none">
+              <span className="hidden text-xs text-[var(--secondary)] font-mono sm:flex min-w-0 items-center gap-1.5 leading-none">
                 <span className={"h-2 w-2 shrink-0 rounded-full inline-block animate-pulse " + (isDarkMode ? "bg-emerald-500" : "bg-[#0284c7]")}></span>
-                <span>Software Developer · Applied AI</span>
+                <span>Software Developer</span>
               </span>
             </div>
           </div>
 
           {/* Desktop Tabs */}
-          <nav className={"hidden md:flex space-x-1 p-1 rounded-lg " + t.tabBg}>
+          <nav className={"hidden lg:flex space-x-1 p-1 rounded-lg " + t.tabBg}>
             <button 
               id="tab-overview"
               onClick={() => setActiveTab("overview")} 
@@ -382,7 +395,7 @@ export default function App() {
         </div>
 
         {/* Mobile Navigation Bar */}
-        <div className={"md:hidden flex space-x-1 justify-around px-2 py-2 border-t border-b " + (isDarkMode ? "bg-zinc-900 border-zinc-800 text-zinc-300" : "bg-zinc-200 border-zinc-300 text-zinc-800")}>
+        <div className={"lg:hidden flex space-x-1 justify-around px-2 py-2 border-t border-b " + (isDarkMode ? "bg-zinc-900 border-zinc-800 text-zinc-300" : "bg-zinc-200 border-zinc-300 text-zinc-800")}>
           <button onClick={() => setActiveTab("overview")} className={"flex-1 py-1 text-center text-[10px] uppercase font-mono tracking-wider " + (activeTab === "overview" ? t.tabAct + " rounded" : t.tabInact)}>
             Overview
           </button>
@@ -398,73 +411,22 @@ export default function App() {
       {/* Main Container */}
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
         
-        {/* Core Profile Banner - displayed on top level of Overview */}
         {activeTab === "overview" && (
-          <div className={"mb-8 grid items-center gap-6 rounded-2xl p-4 sm:p-8 lg:grid-cols-2 lg:gap-8 xl:gap-12 " + t.card}>
-            <div className="min-w-0">
-              <h1 className={"max-w-4xl text-3xl sm:text-4xl font-semibold tracking-tight mb-2 " + t.textTitle}>
-                Building Practical AI Applications &amp; Reliable Software
-              </h1>
-              <p className={"text-base font-medium mb-4 " + t.subTextAccent}>{PERSONAL_INFO.title}</p>
-              <p className={"flex items-center gap-1.5 mb-4 text-sm " + t.textMuted}>
-                <MapPin className="h-4 w-4" aria-hidden="true" /> {PERSONAL_INFO.location}
-              </p>
-              <div className={"max-w-3xl space-y-2 text-sm leading-relaxed mb-6 " + t.textMuted}>
-                {PERSONAL_INFO.summary.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-              </div>
-
-              <div className="flex w-full flex-col gap-4">
-                <div className={"rounded-lg border overflow-hidden w-full max-w-[368px] " + (isDarkMode ? "bg-zinc-950/85 border-zinc-800" : "bg-zinc-100 border-zinc-300")}>
-                  <div className={"flex items-center justify-between border-b px-3 py-1.5 " + (isDarkMode ? "border-zinc-800" : "border-zinc-300")}>
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-red-500/80"></span>
-                      <span className="h-2 w-2 rounded-full bg-amber-400/80"></span>
-                      <span className="h-2 w-2 rounded-full bg-emerald-500/80"></span>
-                    </div>
-                    <span className={"text-[10px] font-mono " + t.textMuted}>engineering focus</span>
-                  </div>
-                  <div className="p-2.5 font-mono text-[10px] leading-relaxed break-words">
-                    <div className={t.textMuted}>
-                      <span className={t.subTextAccent}>portfolio</span>:~$ ./profile --focus applied-ai
-                      <span className={"ml-1 inline-block h-3 w-1 translate-y-0.5 animate-pulse " + (isDarkMode ? "bg-emerald-400" : "bg-sky-600")}></span>
-                    </div>
-                    <div className={"mt-2 space-y-0.5 " + t.textTitle}>
-                      {[
-                        ["backend", "Python / FastAPI"],
-                        ["llm", "API integration / output validation"],
-                        ["data", "PostgreSQL / SQLite"],
-                        ["delivery", "Automated tests / Docker / Cloudflare"],
-                      ].map(([label, value]) => (
-                        <div key={label}>
-                          <span className={t.subTextAccent}>{label}</span>
-                          <span className={t.textMuted}> = </span>
-                          <span>{value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex w-full flex-col flex-wrap gap-3 sm:flex-row">
-                  <button 
-                    onClick={openChat}
-                    className={"w-full px-5 py-2.5 text-xs font-semibold rounded-lg transition duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-lg sm:w-auto " +
-                      (isDarkMode 
-                        ? "bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-emerald-500/25" 
-                        : "bg-[#0284c7] hover:bg-[#0369a1] text-white shadow-sky-600/15")}
-                  >
-                    <Sparkles className="h-4 w-4" /> Open Recruiter Q&A
-                  </button>
-                  <a
-                    href="#projects"
-                    className={"w-full px-5 py-2.5 text-xs font-semibold rounded-lg transition duration-200 flex items-center justify-center gap-2 cursor-pointer sm:w-auto " + t.btnSec}
-                  >
-                    <Terminal className="h-4 w-4" /> View Selected Projects
-                  </a>
-                </div>
+          <section className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14 pt-2 sm:pt-7 pb-10 sm:pb-14">
+            <div>
+              <p className="eyebrow mb-3">{PERSONAL_INFO.title}</p>
+              <h1 className={"text-5xl sm:text-6xl xl:text-7xl font-semibold tracking-tight " + t.textTitle}>{PERSONAL_INFO.name}</h1>
+              <p className="mt-4 text-lg sm:text-xl leading-snug font-medium">Applied AI, backend engineering, security and infrastructure</p>
+              <p className={"mt-4 max-w-xl leading-relaxed " + t.textMuted}>{PERSONAL_INFO.summary}</p>
+              <p className={"mt-4 flex items-center gap-2 text-sm " + t.textMuted}><MapPin size={15} />{PERSONAL_INFO.market}</p>
+              <div className="flex flex-wrap items-center gap-3 mt-7 text-sm">
+                <a href="#projects" className="primary-action flex items-center gap-2">View projects <ArrowDown size={15}/></a>
+                <button onClick={openChat} className={"px-3 py-2 rounded-lg flex items-center gap-2 " + t.btnSec}><Sparkles size={15} /> <span><span className="hidden min-[370px]:inline">Recruiter </span>Q&amp;A</span></button>
+                <a href="#contact" className="hidden sm:inline underline underline-offset-4">Contact</a>
               </div>
             </div>
-            <SubtitlePipeline />
-          </div>
+            <ProjectShowcase />
+          </section>
         )}
 
         <AnimatePresence mode="wait">
@@ -478,59 +440,12 @@ export default function App() {
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
-              {/* Performance Metrics Bento */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                
-                <div className={t.smallCard + " p-5 rounded-xl flex flex-col justify-between"}>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-zinc-500 text-[10px] font-mono uppercase tracking-wider">Applied AI</span>
-                    <Sparkles className={"h-4 w-4 " + t.iconAccent} />
-                  </div>
-                  <div>
-                    <div className={"break-words text-base sm:text-xl font-bold font-sans mb-1 " + t.textTitle}>LLM Applications</div>
-                    <span className={t.textMuted + " text-xs"}>Subtitle translation and recruiter Q&A</span>
-                  </div>
-                </div>
-
-                <div className={t.smallCard + " p-5 rounded-xl flex flex-col justify-between"}>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-zinc-500 text-[10px] font-mono uppercase tracking-wider">Backend</span>
-                    <Code className="h-4 w-4 text-cyan-500" />
-                  </div>
-                  <div>
-                    <div className={"break-words text-base sm:text-xl font-bold font-sans mb-1 " + t.textTitle}>Python &amp; APIs</div>
-                    <span className={t.textMuted + " text-xs"}>FastAPI, batch jobs, and automation</span>
-                  </div>
-                </div>
-
-                <div className={t.smallCard + " p-5 rounded-xl flex flex-col justify-between"}>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-zinc-500 text-[10px] font-mono uppercase tracking-wider">Delivery</span>
-                    <Server className="h-4 w-4 text-amber-500" />
-                  </div>
-                  <div>
-                    <div className={"break-words text-base sm:text-xl font-bold font-sans mb-1 " + t.textTitle}>Tests &amp; Deployment</div>
-                    <span className={t.textMuted + " text-xs"}>Verification, Docker, and Cloudflare</span>
-                  </div>
-                </div>
-
-                <div className={t.smallCard + " p-5 rounded-xl flex flex-col justify-between"}>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-zinc-500 text-[10px] font-mono uppercase tracking-wider">Professional background</span>
-                    <Shield className="h-4 w-4 text-rose-500" />
-                  </div>
-                  <div>
-                    <div className={"break-words text-base sm:text-xl font-bold font-sans mb-1 " + t.textTitle}>Systems Administration</div>
-                    <span className={t.textMuted + " text-xs"}>Linux, Windows, and networking</span>
-                  </div>
-                </div>
-
-              </div>
+              <ProjectGallery />
 
               {/* Skill Matrix Segment */}
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-mono uppercase text-zinc-500 tracking-wider">Technical Skills</h2>
+                  <h2 className="text-2xl font-semibold tracking-tight">Technical skills</h2>
                   <div className={"h-px flex-1 ml-4 " + t.divider}></div>
                 </div>
                 
@@ -557,45 +472,18 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Featured projects and recruiter contact */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                
-                {/* Featured Projects Column */}
-                <div id="projects" className="lg:col-span-8 space-y-6 scroll-mt-24">
-                  <h2 className="text-sm font-mono text-zinc-500 uppercase tracking-lighter">Selected Projects</h2>
-
-                  <div className="grid grid-cols-1 gap-6">
-                    {Object.values(PROJECTS).map((project: ProjectData) => (
-                      <article key={project.title} className={"p-6 rounded-xl space-y-4 " + t.smallCard}>
-                        <div>
-                          <h3 className={"text-lg font-semibold leading-snug " + t.textTitle}>{project.title}</h3>
-                          <p className={"text-xs font-mono " + t.subTextAccent}>{project.subtitle}</p>
-                        </div>
-                        <div className={"space-y-2 text-sm leading-relaxed " + t.textMuted}>
-                          <p>{project.description}</p>
-                          {project.details && <p>{project.details}</p>}
-                        </div>
-                        <ul aria-label="Technologies" className="flex flex-wrap gap-1.5">
-                          {project.tech.map((tech) => (
-                            <li key={tech} className={"px-2 py-0.5 rounded border text-[11px] font-mono " + t.badge}>{tech}</li>
-                          ))}
-                        </ul>
-                        {project.githubUrl && (
-                          <a href={project.githubUrl} target="_blank" rel="noreferrer" aria-label={`${project.title} on GitHub`} className={"inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs " + t.btnSec}>
-                            <Github className="h-4 w-4" /> GitHub
-                          </a>
-                        )}
-                      </article>
-                    ))}
-                  </div>
+              <section id="contact" className="scroll-mt-32 grid lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-5 space-y-4">
+                  <h2 className="text-2xl font-semibold tracking-tight">Get in touch</h2>
+                  <p className={"max-w-sm text-sm leading-relaxed " + t.textMuted}>
+                    I’m interested in roles building AI tools, integrating services, improving security or automating infrastructure.
+                    Send a short note about your team and the problem you’re working on.
+                  </p>
+                  <button className={"text-sm font-semibold hover:underline " + t.subTextAccent} onClick={() => setActiveTab("experience")}>
+                    View experience and education →
+                  </button>
                 </div>
-
-                {/* Secure Contact Portal Column */}
-                <div className="lg:col-span-4 space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-mono uppercase text-zinc-500 tracking-wider">Recruiter Contact</h2>
-                  </div>
-
+                <div className="lg:col-span-7 min-w-0">
                   <div className={"p-5 rounded-xl space-y-4 relative " + t.smallCard}>
                     <h4 className="text-xs font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
                       <span className={"h-1.5 w-1.5 rounded-full inline-block animate-ping " + t.pinger}></span>
@@ -732,7 +620,7 @@ export default function App() {
                   </div>
                 </div>
 
-              </div>
+              </section>
 
             </motion.div>
           )}
@@ -745,27 +633,27 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }} 
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.3 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100vh-14rem)] lg:min-h-[500px]"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100dvh-12rem)] lg:min-h-[560px]"
             >
               {/* Suggestion Sidebar panel */}
-              <div className={"order-2 lg:order-1 lg:col-span-4 p-5 rounded-xl flex flex-col justify-between space-y-4 " + t.smallCard}>
+              <div className={"order-2 lg:order-1 lg:col-span-4 lg:overflow-y-auto p-5 rounded-xl flex flex-col justify-between space-y-4 " + t.smallCard}>
                 <div>
                   <div className="flex items-center gap-2 mb-3">
                     <Sparkles className={"h-4.5 w-4.5 " + t.iconAccent} />
                     <h3 className={"text-sm font-semibold " + t.textTitle}>Ask About Afshin</h3>
                   </div>
                   <p className={"text-xs leading-relaxed mb-6 " + t.textMuted}>
-                    Ask about AI applications, Python backends, engineering automation, or how Afshin’s systems background informs his software work.
+                    Each question stands alone. Please leave out personal details. Custom questions may be sent to OpenAI for topic selection.
                   </p>
 
                     <h4 className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-2">Suggested Questions</h4>
                   <div className="space-y-2">
-                    {SUGGESTED_QUESTIONS.map((q, qidx) => (
+                    {Object.values(SUGGESTED_QUESTIONS).map((q, qidx) => (
                       <button
                         key={qidx}
                         onClick={() => handleSendChat(q)}
                         disabled={isAiTyping}
-                        className={"w-full text-left p-2.5 text-[11px] font-sans border rounded-sm transition duration-150 flex items-center justify-between cursor-pointer disabled:opacity-50 " + t.input}
+                        className={"w-full text-left p-2.5 text-xs font-sans border rounded-lg transition duration-150 flex items-center justify-between cursor-pointer disabled:opacity-50 " + t.input}
                       >
                         <span>{q}</span>
                         <Send className={"h-2.5 w-2.5 text-zinc-500 transition " + t.textLinkHover} />
@@ -777,7 +665,7 @@ export default function App() {
               </div>
 
               {/* Central Chat Node */}
-              <div className={"order-1 lg:order-2 lg:col-span-8 flex min-h-[560px] flex-col rounded-xl overflow-hidden border lg:min-h-0 " + (isDarkMode ? "bg-zinc-900/20 border-zinc-800" : "bg-white border-zinc-200 shadow-sm")}>
+              <div className={"order-1 lg:order-2 lg:col-span-8 flex h-[65dvh] min-h-[390px] flex-col rounded-xl overflow-hidden border lg:h-auto lg:min-h-0 " + (isDarkMode ? "bg-zinc-900/20 border-zinc-800" : "bg-white border-zinc-200 shadow-sm")}>
                 
                 {/* Chat Panel Header */}
                 <div className={"px-4 py-3 border-b flex items-center justify-between " + (isDarkMode ? "bg-zinc-900/50 border-zinc-800/60" : "bg-zinc-100 border-zinc-200")}>
@@ -801,7 +689,7 @@ export default function App() {
                 </div>
 
                 {/* Messages Hub */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                <div role="log" aria-label="Conversation" className="flex-1 overflow-y-auto p-4 space-y-4">
                   {messages.map((m) => (
                     <div 
                       key={m.id} 
@@ -821,7 +709,9 @@ export default function App() {
                           <p className="whitespace-pre-wrap break-words">{m.text}</p>
                         ) : (
                           <div className="markdown-body select-text">
-                            <Markdown urlTransform={safeMarkdownUrl}>{m.text}</Markdown>
+                            <React.Suspense fallback={<p>{m.text}</p>}>
+                              <Markdown urlTransform={safeMarkdownUrl}>{m.text}</Markdown>
+                            </React.Suspense>
                           </div>
                         )}
 
@@ -856,14 +746,13 @@ export default function App() {
                     <input 
                       ref={chatInputRef}
                       type="text"
-                      autoFocus
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
                       enterKeyHint="send"
                       maxLength={700}
                       className={"chat-question min-w-0 flex-1 border rounded px-3 py-2 text-xs transition focus:outline-hidden " + t.input}
                       aria-label="Question"
-                      placeholder="Ask about Python projects, LLMs, or role fit"
+                      placeholder="Ask about projects, skills or experience"
                     />
                     <button 
                       type="submit"
@@ -893,66 +782,23 @@ export default function App() {
               transition={{ duration: 0.3 }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8"
             >
-              {/* Credentials / Education profile column */}
-              <div className="lg:col-span-4 space-y-6">
-                
-                <div className={t.smallCard + " p-5 rounded-xl space-y-4"}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className={"h-5 w-5 " + t.iconAccent} />
-                      <div>
-                        <h3 className={"text-sm font-semibold " + t.textTitle}>{EDUCATION.degree}</h3>
-                        <p className={"text-[11px] font-mono " + t.subTextAccent}>{EDUCATION.institution} · {EDUCATION.period}</p>
-                      </div>
-                    </div>
-                    <span className={"px-2 py-1 rounded border text-[10px] font-mono shrink-0 " + t.badge}>ISS</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2">
-                    {[
-                      ["INSE 6120", "Crypto-Protocol & Network Security"],
-                      ["INSE 6130", "Operating Systems Security"],
-                      ["INSE 6630", "Blockchain Technology"],
-                      ["INSE 6150", "Security Evaluation Methodologies"]
-                    ].map(([code, title]) => (
-                      <div key={code} className={"flex items-center justify-between gap-3 rounded border px-3 py-2 " + (isDarkMode ? "bg-zinc-950/60 border-zinc-800" : "bg-zinc-50 border-zinc-200")}>
-                        <span className={"text-[10px] font-mono " + t.subTextAccent}>{code}</span>
-                        <span className={"text-[11px] text-right " + t.textMuted}>{title}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <p className={"text-xs leading-relaxed pt-2 border-t " + (isDarkMode ? "border-zinc-800" : "border-zinc-200") + " " + t.textMuted}>
-                    {EDUCATION.focus}
-                  </p>
-                </div>
-
-                <div className={t.smallCard + " p-5 rounded-xl space-y-4"}>
-                  <h3 className="text-xs font-mono uppercase text-zinc-500 tracking-wider">Transferable Skills</h3>
-                  
-                  {SKILL_CATEGORIES.slice(3).map((cat, sidx) => (
-                    <div key={sidx} className="space-y-4">
-                      <h4 className={"text-xs font-bold flex items-center gap-1.5 uppercase " + (isDarkMode ? "text-zinc-300" : "text-zinc-700")}>
-                        {cat.title}
-                      </h4>
-                      <div className="flex flex-wrap gap-1.5">
-                        {cat.skills.map((skill, skIdx) => (
-                          <span key={skIdx} className={"px-2 py-0.5 rounded text-[10px] font-sans border " + t.badge}>
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-              </div>
+              <aside className="lg:col-span-4 space-y-5 order-last lg:order-first">
+                <h2 className="text-lg font-semibold">Education</h2>
+                {EDUCATION.map(({degree,institution,period,focus}) => (
+                  <article className={"p-5 rounded-xl space-y-2 " + t.smallCard} key={degree}>
+                    <GraduationCap className={t.iconAccent} size={21}/>
+                    <h3 className="font-semibold text-base">{degree}</h3>
+                    <p className="text-sm text-[var(--accent)]">{institution} · {period}</p>
+                    {focus && <p className={"text-sm leading-relaxed " + t.textMuted}>{focus}</p>}
+                  </article>
+                ))}
+                <button onClick={openChat} className="primary-action text-sm">Ask about experience</button>
+              </aside>
 
               {/* Dynamic work history timelining */}
               <div className="lg:col-span-8 space-y-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-mono text-zinc-500 uppercase tracking-widest">Professional Experience</h3>
-                  <span className={"text-[10px] font-mono tracking-wider " + t.subTextAccent}>Systems and networking foundation</span>
+                  <h2 className="text-lg font-semibold">Professional experience</h2>
                 </div>
 
                 <div className={"space-y-8 relative before:absolute before:inset-y-0 before:left-3.5 before:w-px " + (isDarkMode ? "before:bg-zinc-800" : "before:bg-zinc-400")}>
@@ -968,14 +814,14 @@ export default function App() {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <h4 className={"text-base font-semibold " + t.textTitle}>{job.role}</h4>
-                            <p className={"text-xs font-mono " + t.subTextAccent}>{job.company}{job.location ? " — " + job.location : ""}</p>
+                            <p className={"text-xs font-mono " + t.subTextAccent}>{job.company}</p>
                           </div>
-                          <span className={"px-2.5 py-1 text-[10px] font-mono font-medium rounded-md border " + t.badge}>
+                          <span className={"px-2.5 py-1 text-xs font-mono font-medium rounded-md border " + t.badge}>
                             {job.period}
                           </span>
                         </div>
 
-                        <ul className="space-y-2 text-xs">
+                        <ul className="space-y-2 text-sm">
                           {job.bullets.map((bullet, bidx) => (
                             <li key={bidx} className="flex items-start gap-1.5">
                               <span className={t.bullet + " font-mono leading-none mt-1"}>•</span>

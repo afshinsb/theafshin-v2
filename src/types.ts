@@ -2,7 +2,6 @@ export interface WorkExperience {
   id: string;
   company: string;
   role: string;
-  location: string;
   period: string;
   bullets: string[];
 }
@@ -14,6 +13,9 @@ export interface ProjectData {
   details?: string;
   tech: string[];
   githubUrl?: string;
+  storeUrl?: string;
+  areas: string[];
+  featured?: boolean;
 }
 
 export interface SkillCategory {

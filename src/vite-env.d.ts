@@ -14,6 +14,7 @@ interface Window {
       container: string | HTMLElement,
       options: {
         sitekey: string;
+        size?: "flexible" | "compact";
         callback: (token: string) => void;
         theme?: "auto" | "light" | "dark";
       },

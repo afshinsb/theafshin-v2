@@ -84,19 +84,19 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
 
   const body = chatSchema.safeParse(parsed.body);
   if (!body.success) {
-    console.warn("chat_blocked_schema", { ip });
+    console.warn("chat_blocked_schema");
     return json({ error: "Invalid request body." }, 400);
   }
 
   const message = body.data.message;
 
   if (!message || message.length > MAX_MESSAGE_LENGTH || isSpammy(message)) {
-    console.warn("chat_blocked_validation", { ip, reason: "invalid_message" });
+    console.warn("chat_blocked_validation");
     return json({ error: "Please send a concise portfolio-related question." }, 400);
   }
 
   if (isPromptInjection(message)) {
-    console.warn("chat_blocked_prompt_injection", { ip });
+    console.warn("chat_blocked_prompt_injection");
     return json({ error: "Please ask a portfolio-related question about Afshin's background." }, 400);
   }
 
@@ -135,7 +135,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   const model = env.OPENAI_MODEL || "gpt-4o-mini";
 
   try {
-    console.info("chat_request_count", { ip, model });
+    console.info("chat_request_count", { model });
     const openAiResponse = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
