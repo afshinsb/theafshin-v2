@@ -15,9 +15,9 @@ React/Vite portfolio for Afshin Saberi, an independent developer working across 
 
 Secrets are read only in Pages Functions. Do not put `OPENAI_API_KEY` or `TURNSTILE_SECRET_KEY` in frontend code or `VITE_*` variables.
 
-## Home Ops gallery
+## Project previews
 
-The four screenshots in `public/home-ops/` are unmodified demo captures from [Home Ops](https://github.com/afshinsb/home-ops/tree/b815f06a873869bfce6940cb9f49f3035a012a95/docs). Only use public demo data for this gallery.
+The four screenshots in `public/home-ops/` are unmodified demo captures from [Home Ops](https://github.com/afshinsb/home-ops/tree/b815f06a873869bfce6940cb9f49f3035a012a95/docs). The PencilTap gallery and icon come from its [public repository](https://github.com/afshinsb/PencilTap/tree/ddcbcc4819bd682a1bf051f091b6131db9e71d62). BlushTime is a local interactive preview with fictional records. Use only public assets and demo data in the previews.
 
 ## Local Development
 

@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { ArrowUpRight, CalendarDays, Check, Github, PencilLine, RotateCcw, ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, Github, ChevronDown } from "lucide-react";
 import { PROJECTS, SKILL_CATEGORIES } from "../data";
 import type { ProjectData } from "../types";
-import { HomeOpsTour } from "./HomeOpsTour";
+import { ProjectScreens } from "./ProjectScreens";
+import { PencilTapDemo } from "./PencilTapDemo";
+import { BlushTimeDemo } from "./BlushTimeDemo";
+import "./showcase.css";
 import { SubtitlePipeline } from "./SubtitlePipeline";
 
 const examples = [
@@ -12,59 +15,18 @@ const examples = [
   { id: "subtitle_translator", name: "Subtitles" },
 ] as const;
 
-function RewriteSample() {
-  const [applied, setApplied] = useState(false);
-  const [short, setShort] = useState(false);
-  const draft = "hey can we move our call to 3 im running a little late";
-  const result = short ? "Running late. Can we talk at 3?" : "Could we move our call to 3? I’m running a little late.";
-  return <>
-    <div className="sample-label"><PencilLine size={15} /> PencilTap <span>Sample draft</span></div>
-    <div className="draft"><span className="sample-kicker">{applied ? "Updated draft" : "Selected text"}</span>
-      <p>{applied ? result : <mark>{draft}</mark>}</p>
-    </div>
-    <div className="rewrite">
-      <div className="flex gap-2 items-center">
-        <span className="sample-kicker mr-auto">{applied ? "Original" : "Preview"}</span>
-        {!applied && ["Friendly", "Short"].map((label, i) =>
-          <button type="button" key={label} aria-pressed={short === Boolean(i)} onClick={() => setShort(Boolean(i))}>{label}</button>)}
-      </div>
-      <p aria-live="polite">{applied ? draft : result}</p>
-    </div>
-    <div className="sample-actions">
-      <a href={PROJECTS.penciltap.storeUrl} target="_blank" rel="noreferrer">Chrome Web Store <ArrowUpRight size={14}/></a>
-      <button type="button" onClick={() => setApplied(!applied)}>{applied ? <RotateCcw size={15}/> : <Check size={15}/>}{applied ? "Undo" : "Use rewrite"}</button>
-    </div>
-  </>;
-}
-
-function BookingSample() {
-  const [phase, setPhase] = useState(0);
-  return <>
-    <div className="sample-label"><CalendarDays size={16}/> BlushTime <span>Simulated booking</span></div>
-    <div className="draft">
-      <span className="sample-kicker">Appointment · 2:00 pm</span>
-      <p aria-live="polite">{["Available to book", "Held during checkout", "Confirmed once", "Still one booking"][phase]}</p>
-    </div>
-    <div className="rewrite">
-      <span className="sample-kicker">What happens behind the scenes</span>
-      <p>{["Two people want the same time. Try holding the appointment for one of them.", "A database hold keeps the second person from reserving the same time.", "The payment event was verified and recorded. What if the same event arrives again?", "The event was already processed. The duplicate leaves both the payment and the booking unchanged."][phase]}</p>
-    </div>
-    <div className="sample-actions"><span>Bookings · {phase >= 2 ? 1 : 0}</span>
-      <button type="button" onClick={() => setPhase((phase + 1) % 4)}>{["Hold slot", "Confirm payment", "Replay event", "Start again"][phase]} <ArrowRight size={15}/></button>
-    </div>
-  </>;
-}
-
 export function ProjectShowcase() {
   const [selected, select] = useState<string>(examples[0].id);
   return <section aria-label="Interactive project examples" className="showcase min-w-0">
     <div className="example-picker" role="group" aria-label="Project demo">
       {examples.map(({id,name}) => <button type="button" key={id} aria-pressed={selected === id} onClick={() => select(id)}>{name}</button>)}
     </div>
-    {selected === "home_ops" ? <HomeOpsTour preview/> : selected === "subtitle_translator" ? <SubtitlePipeline/> :
-      <div className="sample-panel">
-        {selected === "penciltap" ? <RewriteSample/> : <BookingSample/>}
-      </div>}
+    <div className="demo-stage">
+      {selected === "home_ops" && <ProjectScreens preview/>}
+      {selected === "penciltap" && <PencilTapDemo/>}
+      {selected === "blushtime" && <BlushTimeDemo/>}
+      {selected === "subtitle_translator" && <SubtitlePipeline/>}
+    </div>
   </section>;
 }
 
@@ -92,7 +54,8 @@ export function ProjectGallery() {
         </details>
         {(p.githubUrl || p.storeUrl) && <div className="project-links">
           {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer" aria-label={p.title+" on GitHub"}><Github size={15}/> GitHub</a>}
-          {p === PROJECTS.home_ops && <HomeOpsTour/>}
+          {p === PROJECTS.home_ops && <ProjectScreens/>}
+          {p === PROJECTS.penciltap && <ProjectScreens pencil/>}
           {p.storeUrl && <a href={p.storeUrl} target="_blank" rel="noreferrer">Chrome Web Store <ArrowUpRight size={14}/></a>}
         </div>}
       </article>)}

@@ -63,9 +63,9 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 
 export const PROJECTS = {
   blushtime: {
-    title: "BlushTime", subtitle: "Booking and payments", areas: ["Backend", "Security"], featured: true,
-    description: "Two customers can pick the same appointment. BlushTime holds the slot in PostgreSQL while one checks out and blocks times already taken in Google Calendar.",
-    details: "The bilingual app supports approval and immediate payment. It verifies Stripe events, handles duplicate deliveries and flags payments received after a hold expires. Administrative changes are scoped to the business and recorded in an audit trail.",
+    title: "BlushTime", subtitle: "Booking & business management", areas: ["Backend", "Security"], featured: true,
+    description: "A bilingual booking platform with an admin workspace for scheduling, client records, payments, refunds and reporting. Staff can review requests or let customers pay at checkout.",
+    details: "PostgreSQL holds a time slot during checkout. The backend verifies Stripe events, handles duplicate deliveries and flags late payments for review. Two-way Google Calendar integration keeps availability in sync. Staff actions are scoped to each business and logged.",
     tech: ["Next.js", "TypeScript", "PostgreSQL", "Stripe", "Playwright"],
   },
   penciltap: {
